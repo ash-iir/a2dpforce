@@ -33,6 +33,19 @@ Left: your paired devices, with the currently active A2DP output marked.
 Right: headset selected — media audio now goes there instead of the car
 speakers, while Android Auto stays connected to the head unit.
 
+## Download
+
+Grab the ready-made APK from the [Releases page](https://github.com/ash-iir/a2dpforce/releases)
+(`a2dpforce.apk`, built by GitHub Actions — see `.github/workflows/build.yml`).
+Every `v*` tag builds and publishes a new release with the APK attached; the
+APK is also available as a workflow artifact on every build.
+
+Install it, enable the module in LSPosed/Vector, scope it to your media apps
+(YouTube Music, YouTube, Spotify, ...) plus System UI, then pick your device
+in the app-drawer settings screen. Note: release APKs are signed with a
+CI-generated debug certificate, so uninstall any other A2dpForce build first
+if Android reports a signature mismatch.
+
 The interesting part is *why the obvious approach fails*. If you have found forum
 threads suggesting `AudioTrack.setPreferredDevice()`, they are wrong, and the
 measurements below show why.

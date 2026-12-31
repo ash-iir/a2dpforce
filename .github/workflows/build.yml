@@ -1,0 +1,71 @@
+name: Build & Release
+
+# Push to main  -> build APK, upload as workflow artifact.
+# Push a tag v* -> build APK, create a GitHub Release containing the APK.
+# Manual run    -> build APK artifact only.
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write   # needed to create the Release on tags
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK 35
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "platforms;android-35 build-tools;35.0.0"
+
+      - name: Build APK
+        env:
+          ANDROID_SDK: ${{ env.ANDROID_SDK_ROOT }}
+        run: |
+          set -e
+          echo "ANDROID_SDK=$ANDROID_SDK"
+          echo "JAVA_HOME=$JAVA_HOME"
+          bash build.sh
+          ls -lh a2dpforce.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: a2dpforce-apk
+          path: a2dpforce.apk
+          if-no-files-found: error
+
+      - name: Create GitHub Release (on tags)
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: a2dpforce.apk
+          generate_release_notes: true
+          body: |
+            ## A2dpForce ${{ github.ref_name }}
+
+            LSPosed/Vector module that routes **Android Auto media audio to your chosen Bluetooth device** (earbuds, headphones, speaker) instead of the car speakers — while Android Auto keeps navigation prompts and calls on the head unit.
+
+            ### Highlights
+            - **Device picker (new in v1.7):** open A2dpForce from the app drawer and tap the Bluetooth device music should play on. Or leave it on *Automatic*.
+            - Works on Android versions where Android Auto captures both `USAGE_MEDIA` and `USAGE_GAME` (retag to `USAGE_ASSISTANCE_ACCESSIBILITY` + pin to the A2DP sink).
+            - Automatic recovery: if Android Auto takes the Bluetooth slot, the module reactivates your chosen device (needs System UI in scope).
+
+            ### Install
+            1. Install `a2dpforce.apk` (note: signed with a CI-generated debug certificate — uninstall any other A2dpForce build first if Android complains about the signature).
+            2. Enable the module in LSPosed/Vector and scope it to your media apps (e.g. YouTube Music, YouTube, Spotify) plus System UI.
+            3. Open A2dpForce, pick your Bluetooth device, connect Android Auto, press play.
+
+            See the [README](https://github.com/${{ github.repository }}) and screenshots there for details.
