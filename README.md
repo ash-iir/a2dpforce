@@ -10,6 +10,29 @@ routing.
 This Xposed/LSPosed module sends media audio to your Bluetooth sink instead,
 while Android Auto keeps navigation guidance and the map on the head unit.
 
+> **Sound familiar?** You connect your phone to your car with wireless Android
+> Auto, open YouTube Music / Spotify / YouTube and press play — and the music
+> comes out of the **car speakers** instead of your Bluetooth earbuds,
+> headphones or speaker, with no setting anywhere to change it. Disconnecting
+> Android Auto "fixes" it, at the cost of the dashboard you wanted. This is a
+> very common Android Auto audio routing problem, and it is exactly what this
+> module fixes: Android Auto keeps working on the head unit (map, navigation
+> prompts, calls), while your music plays on the Bluetooth device *you* pick.
+
+## Screenshots
+
+Pick your output device in the app-drawer settings screen — the device you
+select here is where media audio goes while Android Auto is connected.
+(MAC addresses redacted.)
+
+| Device picker | Device selected |
+| --- | --- |
+| ![A2dpForce device picker listing paired Bluetooth devices, with the active A2DP output marked](screenshots/device-picker.png) | ![A2dpForce with a Bluetooth headset selected as the output device while Android Auto is connected](screenshots/device-selected.png) |
+
+Left: your paired devices, with the currently active A2DP output marked.
+Right: headset selected — media audio now goes there instead of the car
+speakers, while Android Auto stays connected to the head unit.
+
 The interesting part is *why the obvious approach fails*. If you have found forum
 threads suggesting `AudioTrack.setPreferredDevice()`, they are wrong, and the
 measurements below show why.
