@@ -1,0 +1,11 @@
+# build artifacts
+build/
+*.apk
+*.idsig
+
+# signing key -- never publish
+*.keystore
+*.jks
+
+# fetched at build time by build.sh
+libs/*.jar
