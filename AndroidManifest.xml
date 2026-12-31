@@ -1,13 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.efran.a2dpforce"
-    android:versionCode="8"
-    android:versionName="1.6">
+    android:versionCode="9"
+    android:versionName="1.7">
+
+    <uses-permission android:name="android.permission.BLUETOOTH" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
 
     <application
         android:label="A2dpForce"
         android:icon="@android:drawable/stat_sys_data_bluetooth"
         android:hasCode="true">
+
+        <!-- Device picker, opened from the app drawer. -->
+        <activity
+            android:name=".SettingsActivity"
+            android:exported="true"
+            android:label="A2dpForce">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Lets hooked apps (other processes) read the user's device choice. -->
+        <provider
+            android:name=".SettingsProvider"
+            android:authorities="com.efran.a2dpforce.settings"
+            android:exported="true" />
 
         <meta-data
             android:name="xposedmodule"

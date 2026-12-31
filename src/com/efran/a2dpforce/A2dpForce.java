@@ -9,6 +9,7 @@ import android.media.AudioManager;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
 import android.bluetooth.BluetoothProfile;
+import android.database.Cursor;
 import android.media.AudioTrack;
 import android.os.SystemClock;
 
@@ -58,19 +59,54 @@ public class A2dpForce implements IXposedHookLoadPackage {
     private static final String TAG = "A2dpForce";
 
     /**
-     * Optional: pin to one sink by MAC, read from the system property
-     * {@code persist.a2dpforce.mac} (e.g. {@code setprop persist.a2dpforce.mac
-     * AA:BB:CC:DD:EE:FF}). Empty (default) = use the first A2DP output found,
-     * and the active-device recovery in {@link #tryActivateTarget()} stays off.
+     * Which sink to pin to, in priority order:
+     *   1. {@code persist.a2dpforce.mac} system property (root/script override,
+     *      e.g. {@code setprop persist.a2dpforce.mac AA:BB:CC:DD:EE:FF});
+     *   2. the device the user picked in the A2dpForce settings screen,
+     *      read cross-process via {@link SettingsProvider};
+     *   3. empty = first A2DP output found, and the active-device recovery
+     *      in {@link #tryActivateTarget()} stays off.
+     * Cached for a few seconds: the provider query is IPC.
      */
+    private static String cachedTargetMac = "";
+    private static long targetMacCheckedAt = 0L;
+
     private static String targetMac() {
+        long now = SystemClock.uptimeMillis();
+        if (now - targetMacCheckedAt < 5000L) return cachedTargetMac;
+        targetMacCheckedAt = now;
+        cachedTargetMac = resolveTargetMac();
+        return cachedTargetMac;
+    }
+
+    private static String resolveTargetMac() {
         try {
             Class<?> sp = Class.forName("android.os.SystemProperties");
             Object v = XposedHelpers.callStaticMethod(sp, "get", "persist.a2dpforce.mac", "");
-            return v == null ? "" : v.toString().trim();
-        } catch (Throwable t) {
-            return "";
+            String prop = v == null ? "" : v.toString().trim();
+            if (prop.length() > 0) return prop;
+        } catch (Throwable ignored) {
         }
+        Cursor cursor = null;
+        try {
+            Application app = AndroidAppHelper.currentApplication();
+            if (app != null) {
+                cursor = app.getContentResolver().query(
+                        SettingsProvider.CONTENT_URI, null, null, null, null);
+                if (cursor != null && cursor.moveToFirst()) {
+                    String mac = cursor.getString(0);
+                    return mac == null ? "" : mac.trim();
+                }
+            }
+        } catch (Throwable ignored) {
+            // Provider unreachable (e.g. very early in process start): fall
+            // back to automatic selection rather than failing audio routing.
+        } finally {
+            if (cursor != null) {
+                try { cursor.close(); } catch (Throwable ignored) { }
+            }
+        }
+        return "";
     }
 
     /** Kill switch: setprop persist.a2dpforce.disable 1  -> module goes inert. */

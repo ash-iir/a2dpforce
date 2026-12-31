@@ -111,8 +111,32 @@ paths differ.
 
 ## Configuration
 
-- `TARGET_MAC` in `src/com/efran/a2dpforce/A2dpForce.java` — optionally pin one
-  sink by MAC. Empty (default) uses the first connected A2DP output.
+### Choosing the output device (v1.7+)
+
+Open **A2dpForce** from the app drawer. The device picker lists your paired
+Bluetooth devices, those connected over A2DP, and the device currently
+presented as the A2DP audio output. Tap the device media audio should go to
+while Android Auto is connected — the choice is saved and picked up by the
+hooked apps within a few seconds, no restart or reboot needed. The first
+entry, **Automatic**, clears the choice and uses the first connected A2DP
+output again.
+
+How it works: the picker stores the chosen device's MAC/name in the module's
+own storage; hooked processes read it cross-process through the module's
+exported `SettingsProvider`. If Android Auto takes the A2DP slot for the
+car, the periodic recovery reactivates your chosen device (in a process
+holding `BLUETOOTH_CONNECT`, e.g. System UI).
+
+Root/script users can override the picker with a system property (it takes
+precedence):
+
+```sh
+adb shell su -c "setprop persist.a2dpforce.mac AA:BB:CC:DD:EE:FF"   # pin this device
+adb shell su -c "setprop persist.a2dpforce.mac ''"                  # back to picker/automatic
+```
+
+### Other configuration
+
 - `res/values/arrays.xml` — packages in `xposedscope`.
 
 ## Kill switch
@@ -181,9 +205,9 @@ Based on upstream `BadAccuracyID/a2dpforce`. Changes made for newer Android
   make the target device the active A2DP device again via
   `BluetoothA2dp.setActiveDevice()` when AA has stolen the A2DP slot
   (effective in processes holding `BLUETOOTH_CONNECT`, e.g. SystemUI).
-- Target device selection: set system property
-  `persist.a2dpforce.mac` to your sink's MAC to pin a specific device and
-  enable the recovery above; when unset the first A2DP output is used.
+- Target device selection: pick a device in the A2dpForce settings screen
+  (app drawer icon, v1.7+), or set system property `persist.a2dpforce.mac`
+  as a root override. When neither is set the first A2DP output is used.
 - Kill switch: `setprop persist.a2dpforce.disable 1`.
 
 Suggested LSPosed/Vector scope: your media apps (YouTube Music, YouTube,
