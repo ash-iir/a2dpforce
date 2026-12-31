@@ -1,4 +1,4 @@
-package com.efran.a2dpforce;
+package io.github.ash_iir.a2dpforce;
 
 import android.content.ContentProvider;
 import android.content.ContentValues;
@@ -19,7 +19,7 @@ import android.net.Uri;
  */
 public class SettingsProvider extends ContentProvider {
 
-    public static final String AUTHORITY = "com.efran.a2dpforce.settings";
+    public static final String AUTHORITY = "io.github.ash_iir.a2dpforce.settings";
     public static final Uri CONTENT_URI = Uri.parse("content://" + AUTHORITY + "/selected");
 
     static final String PREFS = "a2dpforce_settings";
@@ -69,7 +69,7 @@ public class SettingsProvider extends ContentProvider {
 
     @Override
     public String getType(Uri uri) {
-        return "vnd.android.cursor.item/vnd.com.efran.a2dpforce.selected";
+        return "vnd.android.cursor.item/vnd.io.github.ash_iir.a2dpforce.selected";
     }
 
     @Override

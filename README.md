@@ -218,7 +218,7 @@ A2dpForce: WARNING routed to type=N not A2DP -- policy override,
 
 ## Rollback
 
-Disable the module, or `adb uninstall com.efran.a2dpforce`. Nothing outside the
+Disable the module, or `adb uninstall io.github.ash_iir.a2dpforce`. Nothing outside the
 module is modified — no system files, no audio policy edits.
 
 ## License

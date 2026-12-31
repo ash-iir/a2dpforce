@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.efran.a2dpforce"
+    package="io.github.ash_iir.a2dpforce"
     android:versionCode="9"
     android:versionName="1.7">
 
@@ -26,7 +26,7 @@
         <!-- Lets hooked apps (other processes) read the user's device choice. -->
         <provider
             android:name=".SettingsProvider"
-            android:authorities="com.efran.a2dpforce.settings"
+            android:authorities="io.github.ash_iir.a2dpforce.settings"
             android:exported="true" />
 
         <meta-data

@@ -1,4 +1,4 @@
-package com.efran.a2dpforce;
+package io.github.ash_iir.a2dpforce;
 
 import android.Manifest;
 import android.app.Activity;
